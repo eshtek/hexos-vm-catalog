@@ -505,6 +505,7 @@ The validator checks each root `*.json` against the vendored blueprint schema an
 
 - `cloudInit.userDataTemplate` / `answerFile.template` / `seed.template` must name a template the backend actually ships (`linux-default`, `win11-pro`, `win10-pro`, `ubuntu-desktop-autoinstall`, `fedora-workstation-kickstart`, `fedora-kde-kickstart`, `opensuse-agama-profile`, `bazzite-kickstart`, `mint-preseed`, `zorin-preseed`, `pop-live-exec`, `omarchy-autoinstall`, `cachyos-headless`, `steamos-repair`, plus the machine-config pair `fcos-ignition` / `flatcar-ignition` today) — this is the highest-value check; a typo passes schema validation and only fails at install time
 - `firstBoot.profile` must name a first-boot profile the backend actually ships (`openwrt-lan-dhcp`, `plex-appliance`); an unknown name would fail the install loudly, so it is caught here instead
+- `resources.minMemoryMb` must be at least 768: the UEFI firmware in TrueNAS 25.10 hangs before boot at 512 MB on CPUs with 48-bit physical addresses, and a box short on memory can be given as little as the minimum
 - a duplicate `id` across two files is an error (the sync skips the duplicate)
 - every blueprint must have a row in the README tables above — this is the step that has actually been skipped in practice, so it is an error rather than a convention
 - `apps.runtime` must match the guest the provisioning strategy implies (answer-file is Windows, so `winget`); a desktop with no `apps.runtime` warns, since it will offer no apps at all
