@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { checkContract, declaredScripts } from "./contract";
+import { checkContract, declaredScripts, MIN_UEFI_MEMORY_MB } from "./contract";
 import { parseVMHooks } from "./vm-surfaces";
 import type { VMBlueprint } from "./vm-blueprint.schema";
 
@@ -64,6 +64,22 @@ describe("checkContract on surface declarations", () => {
   test("a well-formed declaration adds no error", () => {
     const bp = { ...base, hooksSchema: 1, hooks: [hook({ optional: true, userOptional: {} })] } as VMBlueprint;
     expect(checkContract(bp, "home-assistant-os.json").errors.filter((error) => error.startsWith("hooks: "))).toEqual([]);
+  });
+});
+
+describe("the UEFI memory floor", () => {
+  const memoryErrors = (minMemoryMb: number) =>
+    checkContract({ ...base, resources: { ...base.resources, minMemoryMb } }, "home-assistant-os.json").errors.filter((e) =>
+      e.includes("minMemoryMb"),
+    );
+
+  test("a minimum the TrueNAS 25.10 firmware can hang at is refused even when the recommendation is safe", () => {
+    expect(memoryErrors(512)).toHaveLength(1);
+    expect(memoryErrors(MIN_UEFI_MEMORY_MB - 1)).toHaveLength(1);
+  });
+
+  test("the floor itself passes", () => {
+    expect(memoryErrors(MIN_UEFI_MEMORY_MB)).toEqual([]);
   });
 });
 

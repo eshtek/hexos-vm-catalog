@@ -26,6 +26,11 @@ import { parseVMHooks, parseVMWidgets } from "./vm-surfaces";
 // not sha512), which would be a regression, not a rollout.
 export const MIN_SHA512_TRUENAS_VERSION = "";
 
+// The UEFI firmware in TrueNAS 25.10 hangs before boot when a VM has 512 MB on a
+// CPU with 48-bit physical addresses; 768 MB was tested with a full install. This
+// bounds the minimum because a box short on memory can be given as little as that.
+export const MIN_UEFI_MEMORY_MB = 768;
+
 export const KNOWN_CLOUD_INIT_TEMPLATES = new Set(["linux-default"]);
 
 // First-boot profiles the backend ships for image-strategy blueprints (see
@@ -243,6 +248,12 @@ export function checkContract(bp: VMBlueprint, filename: string): ContractResult
   const stem = filename.replace(/\.json$/, "");
   if (bp.id !== stem) {
     warnings.push(`id "${bp.id}" differs from the filename stem "${stem}" — allowed, but keeping them equal is the convention`);
+  }
+
+  if (bp.guest.firmware === "UEFI" && bp.resources.minMemoryMb < MIN_UEFI_MEMORY_MB) {
+    errors.push(
+      `resources.minMemoryMb is ${bp.resources.minMemoryMb}, below ${MIN_UEFI_MEMORY_MB} — the UEFI firmware in TrueNAS 25.10 can hang before boot on a VM that small`,
+    );
   }
 
   const p = bp.provisioning;

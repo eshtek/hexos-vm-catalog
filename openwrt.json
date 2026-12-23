@@ -27,8 +27,8 @@
         }
     },
     "resources": {
-        "minMemoryMb": 256,
-        "recMemoryMb": 512,
+        "minMemoryMb": 768,
+        "recMemoryMb": 768,
         "minVcpus": 1,
         "recVcpus": 1,
         "maxUsefulVcpus": 2,
